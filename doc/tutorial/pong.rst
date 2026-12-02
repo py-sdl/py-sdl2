@@ -179,8 +179,9 @@ within the window boundaries. ::
 
 
     class Player(sdl2.ext.Entity):
-        def __init__(self, world, posx=0, posy=0):
-            [...]
+        def __init__(self, world, sprite, posx=0, posy=0):
+            self.sprite = sprite
+            self.sprite.position = posx, posy
             self.velocity = Velocity()
 
 
@@ -193,16 +194,21 @@ within the window boundaries. ::
 
     def run():
         [...]
-        sp_ball = factory.from_color(WHITE, size=(20, 20))
-        [...]
+        world = sdl2.ext.World()
+
         movement = MovementSystem(0, 0, 800, 600)
         spriterenderer = SoftwareRenderer(window)
 
         world.add_system(movement)
         world.add_system(spriterenderer)
 
-        [...]
+        factory = sdl2.ext.SpriteFactory(sdl2.ext.SOFTWARE)
+        sp_paddle1 = factory.from_color(WHITE, size=(20, 100))
+        sp_paddle2 = factory.from_color(WHITE, size=(20, 100))
+        sp_ball = factory.from_color(WHITE, size=(20, 20))
 
+        player1 = Player(world, sp_paddle1, 0, 250)
+        player2 = Player(world, sp_paddle2, 780, 250)
         ball = Ball(world, sp_ball, 390, 290)
         ball.velocity.vx = -3
 
@@ -226,10 +232,11 @@ velocity attribute to them, which is a ``Velocity`` component instance.
    bound to a :class:`sdl2.ext.Entity` to be the lowercase class name of its
    related component. ::
 
-      Player.vel = Velocity(10, 10)
+      player1.vel = Velocity()
 
-   for example would raise an exception, since the system expects
-   ``Player.vel`` to be an instance of a ``Vel`` component.
+   for example would raise an exception when accessing ``player1.vel``,
+   since the system expects ``player1.vel`` to be an instance of a ``Vel``
+   component.
 
 The ``MovementSystem`` is a specialised :class:`sdl2.ext.System`, a
 :class:`sdl2.ext.Applicator`, which can operate on combined sets of
@@ -305,7 +312,7 @@ on colliding with the walls or the player paddles. ::
 
     def run():
         [...]
-        world = World()
+        world = sdl2.ext.World()
 
         movement = MovementSystem(0, 0, 800, 600)
         collision = CollisionSystem(0, 0, 800, 600)
@@ -520,6 +527,7 @@ back to us, which sounds more interesting. ::
         world.add_system(collision)
         world.add_system(spriterenderer)
 
+        [...]
         player1 = Player(world, sp_paddle1, 0, 250)
         player2 = Player(world, sp_paddle2, 780, 250, True)
         [...]
@@ -568,8 +576,8 @@ complex as it sounds.
   * you could enhance the ``CollisionSystem`` to process ``PlayerData``
     components and add the functionality to add points there (or write a
     small processor that keeps track of the ball only and processes only
-    the ``PlayerData`` and ``video.SoftSprite`` objects of each player for
-    adding points). Alternatively, you could use the
+    the ``PlayerData`` and ``sdl2.ext.SoftwareSprite`` objects of each player
+    for adding points). Alternatively, you could use the
     :class:`sdl2.ext.EventHandler` class to raise a score count
     function within the ``CollisionSystem``, if the ball collides with
     one of the paddles.
@@ -577,7 +585,7 @@ complex as it sounds.
   * write an own render sytem, based on :class:`sdl2.ext.Applicator`,
     which takes care of position and sprite sets ::
 
-       StaticRepeatingSprite(Entity):
+       class StaticRepeatingSprite(sdl2.ext.Entity):
            ...
            self.positions = Positions((400, 0), (400, 60), (400, 120), ...)
            ...
