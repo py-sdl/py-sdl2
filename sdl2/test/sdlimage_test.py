@@ -46,7 +46,7 @@ animation_formats = [
 img_ver = sdlimage.dll.version
 is32bit = sys.maxsize <= 2**32
 ismacos = sys.platform == "darwin"
-iswindows = "win" in sys.platform
+iswindows = sys.platform == "win32"
 isconda = os.getenv("CONDA_PREFIX") != None
 
 # QOI unsupported on SDL2_image < 2.6.0
@@ -739,3 +739,35 @@ def test_IMG_LoadWEBPAnimation_RW():
     fp.close()
     _verify_anim_load(anim)
     sdlimage.IMG_FreeAnimation(anim)
+
+
+def test_iswindows_platform(monkeypatch):
+    fpath = os.path.splitext(os.path.abspath(__file__))[0] + ".py"
+    with io.open(fpath, "rb") as fp:
+        code = compile(fp.read(), fpath, "exec")
+
+    monkeypatch.setenv("CONDA_PREFIX", "/tmp/conda")
+    monkeypatch.setattr(sys, "platform", "darwin")
+    ns = {
+        "__file__": fpath,
+        "__name__": "_sdlimage_test_probe",
+        "__package__": __package__,
+    }
+    exec(code, ns)
+    assert ns["ismacos"] is True
+    assert ns["iswindows"] is False
+    if sdlimage.dll.version >= 2002:
+        assert "svg" in ns["formats"]
+    if sdlimage.dll.version > 2005:
+        assert "xcf" in ns["formats"]
+        assert ns["bad_xcf"] is False
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    ns = {
+        "__file__": fpath,
+        "__name__": "_sdlimage_test_probe",
+        "__package__": __package__,
+    }
+    exec(code, ns)
+    assert ns["ismacos"] is False
+    assert ns["iswindows"] is True
