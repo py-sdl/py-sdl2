@@ -15,15 +15,19 @@ Let's start with importing some basic modules, which are necessary to
 display a small nice window and to do some basic drawing within that
 window. ::
 
-    import sys
+    import os
     import sdl2.ext
+    import sdl2.examples
 
-    RESOURCES = sdl2.ext.Resources(__file__, "resources")
+    RESOURCES = sdl2.ext.Resources(
+        os.path.join(os.path.dirname(sdl2.examples.__file__), "resources")
+    )
 
-We need some resources from the ``resources`` folder, so that we have a test
-image around to display on the window later on. In your own applications, it is
-unlikely that you will ever need to import them, but we need them here, so we
-use the :mod:`sdl2.ext.Resources` class to have them available.
+We need some resources from the ``sdl2.examples`` ``resources`` folder, so that
+we have a test image around to display on the window later on. In your own
+applications, it is unlikely that you will ever need to import them, but we
+need them here, so we use the :class:`sdl2.ext.Resources` class to have them
+available.
 
 Window creation and image loading
 ---------------------------------
